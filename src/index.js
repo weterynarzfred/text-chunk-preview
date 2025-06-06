@@ -22,11 +22,12 @@ import extractExifFromWebp from "./extractExifFromWebp.js";
       hasData = Object.values(exif).length > 0;
       if (hasData) displayData(exif, 'EXIF');
     } else if (url.endsWith(".png")) {
-      const chunks = await extractTextChunks(imageResponse);
+      const arrayBuffer = await imageResponse.arrayBuffer();
+      const chunks = await extractTextChunks(arrayBuffer);
       hasData = Object.values(chunks).length > 0;
       if (hasData) displayData(chunks, 'tEXt');
       else {
-        const data = await novelAiRead(imageResponse);
+        const data = await novelAiRead(imageResponse, arrayBuffer);
         hasData = data && Object.values(data).length > 0;
         if (hasData) displayData(data, 'alpha');
       }

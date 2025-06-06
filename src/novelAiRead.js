@@ -22,8 +22,7 @@ function readBytes(alphaData, width, height, maxHeight) {
   };
 }
 
-async function novelAiRead(imageResponse) {
-  const arrayBuffer = await imageResponse.arrayBuffer();
+async function novelAiRead(imageResponse, arrayBuffer) {
   const byteArray = new Uint8Array(arrayBuffer);
   const contentType = imageResponse.headers.get("Content-Type");
 

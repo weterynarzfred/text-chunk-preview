@@ -1,7 +1,6 @@
 import pako from 'pako';
 
-async function extractTextChunks(imageResponse) {
-  const arrayBuffer = await imageResponse.arrayBuffer();
+async function extractTextChunks(arrayBuffer) {
   const dataView = new DataView(arrayBuffer);
 
   let position = 8; // Skip PNG signature

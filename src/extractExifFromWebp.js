@@ -1,7 +1,8 @@
 import * as exifr from 'exifr';
 import decodeUserComment from "./decodeUserComment.js";
 
-function extractExifChunkFromWebp(arrayBuffer) {
+async function extractExifChunkFromWebp(imageResponse) {
+  const arrayBuffer = await imageResponse.arrayBuffer();
   const dataView = new DataView(arrayBuffer);
   const length = dataView.byteLength;
 
