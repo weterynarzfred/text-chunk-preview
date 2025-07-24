@@ -1,9 +1,9 @@
 {
   "name": "text-chunk-preview",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "main": "text-chunk-preview.user.js",
   "keywords": [],
-  "author": "",
+  "author": "AntlersAnon",
   "license": "MIT",
   "description": "",
   "scripts": {
