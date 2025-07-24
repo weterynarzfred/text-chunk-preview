@@ -1,5 +1,7 @@
 import { jsonrepair } from 'jsonrepair';
 
+import parseKeyValuePairs from "./parseKeyValuePairs.js";
+
 function escapeHTML(htmlString) {
   return htmlString.toString()
     .replaceAll('&', '&amp;')
@@ -7,6 +9,21 @@ function escapeHTML(htmlString) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;');
+}
+
+function parseSingleDataPair({ key, value }) {
+  if (!value) return;
+
+  const newData = {};
+  newData[key] = value;
+  if (newData[key].startsWith('{')) {
+    try {
+      const repairedData = JSON.parse(jsonrepair(newData[key]));
+      newData[key] = JSON.stringify(repairedData, null, 2);
+    } catch (e) { }
+  }
+
+  return newData;
 }
 
 function formatPrompt(string) {
@@ -18,18 +35,12 @@ function formatPrompt(string) {
     "prompt": splitString[0],
     "negative prompt": splitString[2],
   };
-  splitString[4] = "Steps: " + splitString[4];
-  splitString[4].match(/[a-zA-Z0-9 ]+: (\{.*?\}|[^\{\}:,]+)(, |$)/g).forEach(e => {
-    const split = e.split(/: (.+)/, 2);
-    if (split.length !== 2) return;
-    data[split[0]] = split[1].replace(/, $/, "");
-    if (data[split[0]].startsWith('{')) {
-      try {
-        const formatted = JSON.stringify(JSON.parse(data[split[0]]), null, 2);
-        data[split[0]] = formatted;
-      } catch (e) { }
-    }
-  });
+
+  const keyValuePairString = "Steps: " + splitString[4];
+  Object.assign(
+    data,
+    ...parseKeyValuePairs(keyValuePairString).map(parseSingleDataPair)
+  );
 
   return "<table>" + Object.entries(data).map(([key, value]) => `<tr class="prompt-part"><td><b>${key}</b></td><td><code>${escapeHTML(value)}</code></td></tr>`).join("") + "</table>" + `<span class="png-text-chunk-key">raw parameters: </span>` + escapeHTML(string);
 }
