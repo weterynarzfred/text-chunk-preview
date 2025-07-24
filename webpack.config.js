@@ -18,6 +18,14 @@ export default {
           loader: 'swc-loader',
         },
       },
+      {
+        test: /\.scss$/i,
+        use: [
+          'style-loader',
+          'css-loader',
+          'sass-loader',
+        ],
+      },
     ],
   },
   plugins: [

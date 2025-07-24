@@ -4,103 +4,116 @@
  * Source: https://github.com/albertlast/SD-Prompts-Checker
  */
 
-function readBytes(alphaData, width, height, maxHeight) {
+/**
+ * Reads one byte from the alphaData by scanning 8 bits.
+ * @param {Object} alphaData - Alpha bit matrix.
+ * @param {number} x - Current x position (column).
+ * @param {number} y - Current y position (row).
+ * @param {number} maxHeight - Maximum image height.
+ * @returns {{ byte: number, x: number, y: number }}
+ */
+function readByte(alphaData, x, y, maxHeight) {
   let byte = 0;
   for (let i = 0; i < 8; i++) {
-    byte <<= 1;
-    byte |= alphaData[height][width];
-    height++;
-    if (height === maxHeight) {
-      width++;
-      height = 0;
+    byte = (byte << 1) | (alphaData[y]?.[x] || 0);
+    y++;
+    if (y === maxHeight) {
+      x++;
+      y = 0;
     }
   }
-  return {
-    byte,
-    width,
-    height,
-  };
+  return { byte, x, y };
 }
 
-async function novelAiRead(imageResponse, arrayBuffer) {
+/**
+ * Extracts alpha channel bits into a 2D structure.
+ * @param {ImageData} imageData - RGBA image data.
+ * @param {number} width - Image width.
+ * @returns {Object} alphaData[y][x] = LSB of alpha
+ */
+function extractAlphaBits(imageData, width) {
+  const alphaData = {};
+  let row = 0, col = 0;
+
+  for (let i = 3; i < imageData.length; i += 4) {
+    if (!alphaData[row]) alphaData[row] = {};
+    alphaData[row][col] = imageData[i] & 1;
+    col++;
+    if (col === width) {
+      col = 0;
+      row++;
+    }
+  }
+
+  return alphaData;
+}
+
+/**
+ * Reads a sequence of bytes from alphaData.
+ * @param {number} count - Number of bytes to read.
+ * @param {Object} alphaData - Alpha bit matrix.
+ * @param {number} x - Starting x.
+ * @param {number} y - Starting y.
+ * @param {number} maxHeight - Image height.
+ * @returns {{ bytes: Uint8Array, x: number, y: number }}
+ */
+function readBytes(count, alphaData, x, y, maxHeight) {
+  const result = new Uint8Array(count);
+  for (let i = 0; i < count; i++) {
+    const { byte, x: nextX, y: nextY } = readByte(alphaData, x, y, maxHeight);
+    result[i] = byte;
+    x = nextX;
+    y = nextY;
+  }
+  return { bytes: result, x, y };
+}
+
+/**
+ * Attempts to read hidden metadata embedded in the alpha channel of a PNG.
+ * @param {Response} imageResponse - Fetched image.
+ * @param {ArrayBuffer} arrayBuffer - Raw image data.
+ * @returns {Promise<Object|undefined>}
+ */
+export default async function novelAiRead(imageResponse, arrayBuffer) {
   const byteArray = new Uint8Array(arrayBuffer);
   const contentType = imageResponse.headers.get("Content-Type");
+  const blob = new Blob([byteArray], { type: contentType });
+  const bitmap = await createImageBitmap(blob);
 
-  let alphaData = {};
-  let img = new Blob([byteArray], { type: contentType });
-  let bitmap = await createImageBitmap(img);
-  let canvas = document.createElement("canvas");
-  let ctx = canvas.getContext("2d");
-  let maxWidth = -1;
-  let maxHeight = -1;
-  maxWidth = bitmap.width;
-  maxHeight = bitmap.height;
-  canvas.width = maxWidth;
-  canvas.height = maxHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+
+  const ctx = canvas.getContext("2d");
   ctx.drawImage(bitmap, 0, 0);
+  const imageData = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
 
-  let imgData = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
-  let rows = 0;
-  let cols = 0;
+  const alphaData = extractAlphaBits(imageData, bitmap.width);
 
-  for (let x = 3; x < imgData.length; x += 4) {
-    if (cols === 0) alphaData[rows] = {};
-    alphaData[rows][cols] = imgData[x] & 1;
-    cols++;
-    if (cols === maxWidth) {
-      rows++;
-      cols = 0;
-    }
-  }
+  let x = 0, y = 0;
+  const maxHeight = bitmap.height;
 
-  // magic number check
   const magic = "stealth_pngcomp";
-  let readWidth = 0;
-  let readHeight = 0;
-  let readObj;
-  let pngByte = new Uint8Array();
-  for (let y = 0; y < magic.length; y++) {
-    const tempByte = pngByte;
-    readObj = readBytes(alphaData, readWidth, readHeight, maxWidth, maxHeight);
-    readWidth = readObj.width;
-    readHeight = readObj.height;
-    pngByte = new Uint8Array(pngByte.length + 1);
-    pngByte.set(tempByte);
-    pngByte.set([readObj.byte], tempByte.length);
-  }
+  const {
+    bytes: magicBytes,
+    x: magicX,
+    y: magicY
+  } = readBytes(magic.length, alphaData, x, y, maxHeight);
+  const magicStr = String.fromCharCode(...magicBytes);
 
-  const magicCode = String.fromCharCode(...pngByte);
-  pngByte = new Uint8Array();
+  if (magicStr !== magic) return;
 
-  if (magic !== magicCode) return;
+  const {
+    bytes: sizeBytes,
+    x: dataX,
+    y: dataY
+  } = readBytes(4, alphaData, magicX, magicY, maxHeight);
+  const dataLength = new DataView(sizeBytes.buffer).getInt32(0, false) / 8;
 
-  // get the size of data
-  for (let y = 0; y < 4; y++) {
-    const tempByte = pngByte;
-    readObj = readBytes(alphaData, readWidth, readHeight, maxHeight);
-    readWidth = readObj.width;
-    readHeight = readObj.height;
-    pngByte = new Uint8Array(pngByte.length + 1);
-    pngByte.set(tempByte);
-    pngByte.set([readObj.byte], tempByte.length);
-  }
+  const {
+    bytes: payload
+  } = readBytes(dataLength, alphaData, dataX, dataY, maxHeight);
 
-  const zipLong = new DataView(pngByte.buffer).getInt32(0, false) / 8;
-  pngByte = new Uint8Array();
-  // read data
-  for (let y = 0; y < zipLong; y++) {
-    const tempByte = pngByte;
-    readObj = readBytes(alphaData, readWidth, readHeight, maxWidth, maxHeight);
-    readWidth = readObj.width;
-    readHeight = readObj.height;
-    pngByte = new Uint8Array(pngByte.length + 1);
-    pngByte.set(tempByte);
-    pngByte.set([readObj.byte], tempByte.length);
-  }
-
-  let promp = pako.ungzip(pngByte);
-  const utf8decoder = new TextDecoder();
-  return { "alpha layer": utf8decoder.decode(promp) };
+  const decoded = pako.ungzip(payload);
+  return { "alpha layer": new TextDecoder().decode(decoded) };
 }
-
-export default novelAiRead;

@@ -1,4 +1,10 @@
-function decodeUserComment(exif) {
+/**
+ * Decodes EXIF userComment if it exists and is encoded as a byte array.
+ * Supports ASCII, Unicode (UTF-16BE), and defaults to UTF-8.
+ * @param {Object} exif - Raw EXIF metadata.
+ * @returns {Object} EXIF with a decoded `userComment` string, if applicable.
+ */
+export default function decodeUserComment(exif) {
   let userComment = exif?.userComment;
 
   if (!(userComment instanceof Uint8Array))
@@ -23,5 +29,3 @@ function decodeUserComment(exif) {
   exif = { userComment, ...exif };
   return exif;
 }
-
-export default decodeUserComment;

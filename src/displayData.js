@@ -1,6 +1,11 @@
-import formatString from "./formatString.js";
+import formatString from "./formatString";
 
-function displayData(data, label) {
+/**
+ * Renders image metadata in a toggleable UI panel.
+ * @param {Object} data - Key-value metadata object.
+ * @param {string} label - Label for the toggle button.
+ */
+export default function displayData(data, label) {
   let isDataActive = false;
 
   const button = document.createElement('div');
@@ -27,5 +32,3 @@ function displayData(data, label) {
   document.getElementById('metadata-preview-buttons').appendChild(button);
   document.body.appendChild(container);
 }
-
-export default displayData;

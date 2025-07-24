@@ -1,9 +1,12 @@
 import { jsonrepair } from 'jsonrepair';
 
-import parseKeyValuePairs from "./parseKeyValuePairs.js";
+import parseKeyValuePairs from "./parseKeyValuePairs";
 
-function escapeHTML(htmlString) {
-  return htmlString.toString()
+/**
+ * Escapes HTML special characters to prevent injection.
+ */
+function escapeHTML(input) {
+  return input.toString()
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -45,7 +48,13 @@ function formatPrompt(string) {
   return "<table>" + Object.entries(data).map(([key, value]) => `<tr class="prompt-part"><td><b>${key}</b></td><td><code>${escapeHTML(value)}</code></td></tr>`).join("") + "</table>" + `<span class="png-text-chunk-key">raw parameters: </span>` + escapeHTML(string);
 }
 
-function formatString(string) {
+/**
+ * Attempts to smart-format a metadata string:
+ * - Prettifies JSON if valid
+ * - Parses and renders prompt data as a table
+ * - Falls back to escaped plain text
+ */
+export default function formatString(string) {
   if (typeof string !== "string") return string;
 
   if (string.startsWith('{')) {
@@ -64,5 +73,3 @@ function formatString(string) {
 
   return (escapeHTML(string));
 }
-
-export default formatString;
