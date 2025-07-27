@@ -30,16 +30,18 @@ function parseSingleDataPair({ key, value }) {
 }
 
 function formatPrompt(string) {
-  const splitString = string.split(/\n(Negative prompt|Steps): /, 5);
+  const splitString = string.split(/(\nNegative prompt|\nSteps|^AI Tags): /);
 
-  if (splitString.length !== 5) throw ("unknown prompt format");
+  const isJustAITags = splitString[1] === ('AI Tags');
+  if (splitString.length < 5 && !isJustAITags)
+    throw ("unknown prompt format");
 
-  const data = {
+  const data = isJustAITags ? {} : {
     "prompt": splitString[0],
     "negative prompt": splitString[2],
   };
 
-  const keyValuePairString = "Steps: " + splitString[4];
+  const keyValuePairString = isJustAITags ? "AI Tags: " + splitString[2] : "Steps: " + splitString[4];
   Object.assign(
     data,
     ...parseKeyValuePairs(keyValuePairString).map(parseSingleDataPair)
@@ -64,7 +66,7 @@ export default function formatString(string) {
     } catch (e) { }
   }
 
-  if (string.includes("Negative prompt")) {
+  if (string.includes("Negative prompt") || string.includes("AI Tags")) {
     try {
       const data = formatPrompt(string);
       return data;
