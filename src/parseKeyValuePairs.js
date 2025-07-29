@@ -27,20 +27,22 @@ export default function parseKeyValuePairs(input) {
       let depth = 0;
       const valueStart = i;
       while (i < input.length) {
-        if (input[i] === '{') depth++;
-        if (input[i] === '}') depth--;
+        if (input[i] === '\\') i++;
+        else if (input[i] === '{') depth++;
+        else if (input[i] === '}') depth--;
         i++;
         if (depth === 0) break;
       }
       value = input.slice(valueStart, i).trim();
     } else if (input[i] === '"') {
+      let hasEnded = false;
       const valueStart = i;
+      i++;
       while (i < input.length) {
+        if (input[i] === '\\') i++;
+        else if (input[i] === '"') hasEnded = true;
         i++;
-        if (input[i] === '"') {
-          i++;
-          break;
-        }
+        if (hasEnded) break;
       }
       value = input.slice(valueStart + 1, i - 1).trim();
     } else {
