@@ -33,6 +33,16 @@ export default function parseKeyValuePairs(input) {
         if (depth === 0) break;
       }
       value = input.slice(valueStart, i).trim();
+    } else if (input[i] === '"') {
+      const valueStart = i;
+      while (i < input.length) {
+        i++;
+        if (input[i] === '"') {
+          i++;
+          break;
+        }
+      }
+      value = input.slice(valueStart + 1, i - 1).trim();
     } else {
       const valueStart = i;
       while (i < input.length && input[i] !== ',') i++;
