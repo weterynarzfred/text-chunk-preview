@@ -4,6 +4,8 @@
  * Source: https://github.com/albertlast/SD-Prompts-Checker
  */
 
+import Pako from "pako";
+
 /**
  * Reads one byte from the alphaData by scanning 8 bits.
  * @param {Object} alphaData - Alpha bit matrix.
@@ -114,6 +116,7 @@ export default async function novelAiRead(imageResponse, arrayBuffer) {
     bytes: payload
   } = readBytes(dataLength, alphaData, dataX, dataY, maxHeight);
 
-  const decoded = pako.ungzip(payload);
-  return { "alpha layer": new TextDecoder().decode(decoded) };
+  const decompressed = Pako.ungzip(payload);
+  const decoded = new TextDecoder().decode(decompressed);
+  return { "alpha layer": decoded };
 }

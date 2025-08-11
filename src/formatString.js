@@ -62,7 +62,17 @@ export default function formatString(string) {
   if (string.startsWith('{')) {
     try {
       const data = JSON.parse(jsonrepair(string));
-      return "<code>" + escapeHTML(JSON.stringify(data, null, 2)) + "</code>";
+      console.log(data);
+
+      let result = "";
+      if (data.Software === "NovelAI") {
+        const comment = JSON.parse(jsonrepair(data.Comment));
+        result += "<code>" + escapeHTML(JSON.stringify(comment, null, 2)) + "</code><br/><br/>";
+        delete data.Comment;
+      }
+
+      result += "<code>" + escapeHTML(JSON.stringify(data, null, 2)) + "</code>";
+      return result;
     } catch (e) { }
   }
 

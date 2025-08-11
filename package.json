@@ -1,6 +1,6 @@
 {
   "name": "text-chunk-preview",
-  "version": "1.9.5",
+  "version": "1.10.0",
   "main": "text-chunk-preview.user.js",
   "keywords": [],
   "author": "AntlersAnon",
