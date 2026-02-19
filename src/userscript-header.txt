@@ -1,7 +1,8 @@
 // ==UserScript==
 // @name        tEXt chunk preview
 // @include     /.*\.(png|jpe?g|webp)(\?.*)?$/
-// @grant       none
+// @grant GM_getValue
+// @grant GM_setValue
 // @version     0
 // @namespace   text-chunk-preview
 // @author      AntlersAnon

@@ -8,9 +8,12 @@
     weight: 700;
     size: 0.8rem;
   }
+  display: flex;
+  gap: 0.5rem;
 }
 
-.metadata-preview-button {
+.metadata-preview-button,
+.settings-button {
   padding: 0.25em 0.5em;
   background-color: #111d;
   color: #fff;
@@ -23,7 +26,16 @@
   }
 }
 
-#png-text-chunks {
+#metadata-preview-buttons .settings-button {
+  display: none;
+}
+
+#metadata-preview-buttons.active .settings-button {
+  display: block;
+}
+
+#png-text-chunks,
+#png-chunks-settings {
   display: none;
   position: fixed;
   font-family: monospace;
@@ -84,5 +96,24 @@ table {
   b {
     padding: 0 0.5em 0.1em;
     border-radius: 5px;
+  }
+}
+
+.setting-item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+body.text-chunks-right {
+  #metadata-preview-buttons {
+    left: auto;
+    right: 0.5rem;
+  }
+
+  #png-text-chunks,
+  #png-chunks-settings {
+    right: 0;
   }
 }

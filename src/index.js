@@ -3,6 +3,7 @@ import extractExifFromJpeg from "./extractExifFromJpeg";
 import extractExifFromWebp from "./extractExifFromWebp";
 import extractTextChunks from "./extractTextChunks";
 import displayData from "./displayData";
+import displaySettings from "./displaySettings";
 
 import './style.scss';
 
@@ -14,7 +15,10 @@ import './style.scss';
  */
 function tryDisplay(data, label) {
   const hasData = data && Object.values(data).length > 0;
-  if (hasData) displayData(data, label);
+  if (hasData) {
+    displaySettings();
+    displayData(data, label);
+  }
   return hasData;
 }
 

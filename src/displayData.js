@@ -13,10 +13,15 @@ export default function displayData(data, label) {
   button.classList.add('metadata-preview-button');
   button.textContent = label;
   button.addEventListener('click', () => {
-    if (isDataActive)
+    if (isDataActive) {
       container.classList.remove('active');
-    else
+      document.getElementById('metadata-preview-buttons').classList.remove('active');
+      document.getElementById('png-chunks-settings')?.classList.remove('active');
+    }
+    else {
       container.classList.add('active');
+      document.getElementById('metadata-preview-buttons').classList.add('active');
+    }
     isDataActive = !isDataActive;
   });
 
