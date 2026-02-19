@@ -3,7 +3,7 @@
 // @include     /.*\.(png|jpe?g|webp)(\?.*)?$/
 // @grant GM_getValue
 // @grant GM_setValue
-// @version     1.11.0
+// @version     1.11.1
 // @namespace   text-chunk-preview
 // @author      AntlersAnon
 // ==/UserScript==
