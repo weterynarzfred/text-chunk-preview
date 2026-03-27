@@ -30,7 +30,18 @@ export default function displayData(data, label) {
   for (const dataKey in data) {
     const dataElement = document.createElement('div');
     dataElement.classList.add('png-text-chunk');
-    dataElement.innerHTML = `<span class="png-text-chunk-key">${dataKey}:</span> <span class="png-text-chunk-value">${formatString(data[dataKey])}</span>`;
+
+    const keyElement = document.createElement('span');
+    keyElement.classList.add('png-text-chunk-key');
+    keyElement.textContent = `${dataKey}:`;
+
+    const valueElement = document.createElement('span');
+    valueElement.classList.add('png-text-chunk-value');
+    valueElement.innerHTML = formatString(data[dataKey]);
+
+    dataElement.appendChild(keyElement);
+    dataElement.appendChild(document.createTextNode(' '));
+    dataElement.appendChild(valueElement);
     container.appendChild(dataElement);
   }
 

@@ -34,4 +34,17 @@ describe('displayData', () => {
     button.dispatchEvent(new Event('click'));
     expect(container.classList.contains('active')).toBe(false);
   });
+
+  test('renders metadata keys as text and does not inject HTML', () => {
+    const maliciousKey = '<img src=x onerror=alert(1)>';
+    const data = { [maliciousKey]: 'value' };
+    displayData(data, 'LABEL');
+
+    const container = document.getElementById('png-text-chunks');
+    expect(container.querySelector('img')).toBeNull();
+
+    const key = container.querySelector('.png-text-chunk-key');
+    expect(key.textContent).toBe(`${maliciousKey}:`);
+    expect(container.innerHTML).not.toContain(maliciousKey);
+  });
 });

@@ -47,7 +47,7 @@ function formatPrompt(string) {
     ...parseKeyValuePairs(keyValuePairString).map(parseSingleDataPair)
   );
 
-  return "<table>" + Object.entries(data).map(([key, value]) => `<tr class="prompt-part"><td><b>${key}</b></td><td><code>${escapeHTML(value)}</code></td></tr>`).join("") + "</table>" + `<span class="png-text-chunk-key">raw parameters: </span>` + escapeHTML(string);
+  return "<table>" + Object.entries(data).map(([key, value]) => `<tr class="prompt-part"><td><b>${escapeHTML(key)}</b></td><td><code>${escapeHTML(value)}</code></td></tr>`).join("") + "</table>" + `<span class="png-text-chunk-key">raw parameters: </span>` + escapeHTML(string);
 }
 
 /**
