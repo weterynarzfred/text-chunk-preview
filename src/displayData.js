@@ -1,4 +1,4 @@
-import formatString from "./formatString";
+import renderData from "./renderData";
 
 /**
  * Renders image metadata in a toggleable UI panel.
@@ -25,25 +25,8 @@ export default function displayData(data, label) {
     isDataActive = !isDataActive;
   });
 
-  const container = document.createElement('div');
+  const container = renderData(data);
   container.id = 'png-text-chunks';
-  for (const dataKey in data) {
-    const dataElement = document.createElement('div');
-    dataElement.classList.add('png-text-chunk');
-
-    const keyElement = document.createElement('span');
-    keyElement.classList.add('png-text-chunk-key');
-    keyElement.textContent = `${dataKey}:`;
-
-    const valueElement = document.createElement('span');
-    valueElement.classList.add('png-text-chunk-value');
-    valueElement.innerHTML = formatString(data[dataKey]);
-
-    dataElement.appendChild(keyElement);
-    dataElement.appendChild(document.createTextNode(' '));
-    dataElement.appendChild(valueElement);
-    container.appendChild(dataElement);
-  }
 
   document.getElementById('metadata-preview-buttons').appendChild(button);
   document.body.appendChild(container);
