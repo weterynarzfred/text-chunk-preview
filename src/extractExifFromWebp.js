@@ -4,7 +4,7 @@ import decodeUserComment from './decodeUserComment';
 /**
  * Extracts the EXIF chunk (TIFF portion) from a WebP ArrayBuffer.
  * @param {ArrayBuffer} buffer - The raw WebP file data.
- * @returns {Uint8Array|null} The TIFF data or null if not found/invalid.
+ * @returns {Uint8Array|null} The TIFF data or null if not found.
  */
 function extractExifChunk(buffer) {
   const view = new DataView(buffer);
@@ -30,7 +30,7 @@ function extractExifChunk(buffer) {
         exifData[2] === 0x69 && exifData[3] === 0x66 &&
         exifData[4] === 0x00 && exifData[5] === 0x00;
 
-      return isExifHeader ? exifData.slice(6) : null;
+      return isExifHeader ? exifData.slice(6) : exifData; // the header is optional in WebP
     }
 
     i += 8 + chunkSize + (chunkSize % 2); // chunks are padded to even lengths
